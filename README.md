@@ -24,10 +24,16 @@ Ejecuta npm ci y npm run dev. La aplicación local incluye la API. Para verifica
 - src/cediSchedules.js contiene los diez grupos del PDF de agosto a diciembre de 2026. Se repite el patrón semanal sin descontar vacaciones ni festivos. Actualiza los horarios al cambiar de semestre.
 - src/classes.js adapta las clases al formato de la agenda. src/agenda.js filtra por fecha y ordena por hora. src/dates.js arma la cuadrícula de lunes a domingo.
 - src/api.js comunica React con api/agenda.js. El servidor identifica al usuario por una cookie HttpOnly de siete días. La cuenta enviada por la pantalla solo detecta cambios de sesión. Las consultas usan el usuario autenticado. server/password.js usa scrypt con una sal aleatoria.
-- schema.sql crea usuarios, sesiones y eventos. Las clases compartidas se consultan por grupo y no se duplican en la base.
+- schema.sql crea usuarios, sesiones y eventos. Las tablas cedi_categories y cedi_schedules almacenan los catálogos compartidos. cedi_tasks y cedi_progress se consultan por usuario.
 
 ## Demostración de la rúbrica
 
 Explica a quién ayuda la agenda y qué evita capturar. Registra dos cuentas ficticias del mismo grupo. Muestra un día hábil y un domingo, las flechas, Hoy y la consulta de otro grupo. Abre y cancela el formulario. Intenta una hora final anterior al inicio, corrígela y guarda una tarea. Recarga la página. Cambia de cuenta y demuestra que las clases coinciden y la tarea es privada. Vuelve a la primera cuenta y elimina la tarea.
 
 La tabla de evaluación asigna 80 % a la participación individual, 5 % a la justificación, 10 % a la demostración en vivo y 5 % al diseño. Cada integrante debe realizar, probar y explicar su propia aportación. Entreguen el ZIP actualizado, el enlace del repositorio y el enlace público de producción.
+
+## Actualización de calendario y estudio
+
+Si ya tienes la versión anterior, ejecuta el nuevo schema.sql completo en la misma base de Neon antes de desplegar. Usa una transacción, añade columnas sin borrar eventos y actualiza las cuatro categorías y las 300 clases por grupo, día y hora. No ejecutes DROP TABLE. Para regenerar los datos tras editar los catálogos locales, ejecuta node scripts/schedules.mjs y revisa el cambio en schema.sql. Si se retiran bloques horarios completos hay que retirar sus filas anteriores por separado.
+
+Consulta Manual.txt para el recorrido de usuario. PlannerViews.jsx muestra los intervalos, planner.js calcula empalmes, rachas y avisos, Reminders.jsx gestiona los permisos y Study.jsx comparte tareas entre Kanban y Deep Work. El servidor actualiza cada tarea y su registro de progreso en una operación SQL. El temporizador es temporal y los recordatorios requieren la web abierta.

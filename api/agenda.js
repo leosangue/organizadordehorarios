@@ -1,3 +1,4 @@
+import { tasks, updateTasks } from '../server/tasks.js'
 import pg from 'pg'
 import { createHash, randomBytes } from 'node:crypto'
 import { hashPassword, matches } from '../server/password.js'
@@ -6,7 +7,7 @@ import { validateEvent } from '../src/validateEvent.js'
 
 let pool
 const digest = token => createHash('sha256').update(token).digest('hex')
-const fields = `id, titulo, category AS "categoriaId", to_char(day,'YYYY-MM-DD') AS date,
+const fields = `id, titulo, description, reminder, category AS "categoriaId", to_char(day,'YYYY-MM-DD') AS date,
   to_char(starts,'HH24:MI') AS "startTime", to_char(ends,'HH24:MI') AS "endTime"`
 
 export default async function handler(req, res) {
@@ -29,7 +30,13 @@ export default async function handler(req, res) {
     `cedi_sid=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${value ? 604800 : 0}${process.env.VERCEL || req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : ''}`)
   async function agenda(user) {
     const { rows } = await query(`SELECT ${fields} FROM cedi_events WHERE user_id=$1`, [user.id])
-    send(200, { user, events: rows })
+    const [categories, schedules, progress] = await Promise.all([
+      query('SELECT id,name,color FROM cedi_categories ORDER BY position'),
+      query(`SELECT grupo, weekday, subject, to_char(starts,'HH24:MI') AS "startTime",
+        to_char(ends,'HH24:MI') AS "endTime" FROM cedi_schedules ORDER BY starts`),
+      tasks(query, user.id),
+    ])
+    send(200, { user, events: rows, categories: categories.rows, schedules: schedules.rows, ...progress })
   }
   try {
     const body = req.body || {}
@@ -68,16 +75,25 @@ export default async function handler(req, res) {
       JOIN cedi_users u ON u.id=s.user_id WHERE token_hash=$1 AND expires_at>now()`, [digest(token)])).rows[0]
     if (action === 'session') return user ? await agenda(user) : send(200, { user: null, events: [] })
     if (!user || body.account !== user.id) return fail(401, 'La sesión cambió. Vuelve a entrar.')
+    if (['taskAdd','taskMove','taskDelete'].includes(action))
+      return await updateTasks(query, user.id, body, send, fail)
     if (action === 'delete') {
       const result = await query('DELETE FROM cedi_events WHERE id::text=$1 AND user_id=$2', [body.id, user.id])
       return result.rowCount ? send(200, {}) : fail(404, 'Evento no encontrado.')
     }
-    if (action === 'add') {
+    if (action === 'add' || action === 'edit') {
       const error = validateEvent(body)
       if (error) return fail(400, error)
-      const { title, categoryId, date, startTime, endTime } = body
-      const result = await query(`INSERT INTO cedi_events(user_id,titulo,category,day,starts,ends)
-        VALUES($1,$2,$3,$4,$5,$6) RETURNING ${fields}`, [user.id, title.trim(), categoryId, date, startTime, endTime])
+      const { title, categoryId, date, startTime, endTime, description = '', reminder = null } = body
+      const args = [user.id, title.trim(), categoryId, date, startTime, endTime, description.trim(), reminder]
+      if (action === 'edit') {
+        const result = await query(`UPDATE cedi_events SET titulo=$2,category=$3,day=$4,
+          starts=$5,ends=$6,description=$7,reminder=$8 WHERE user_id=$1 AND id::text=$9
+          RETURNING ${fields}`, [...args, body.id])
+        return result.rowCount ? send(200, result.rows[0]) : fail(404, 'Evento no encontrado.')
+      }
+      const result = await query(`INSERT INTO cedi_events(user_id,titulo,category,day,starts,ends,description,reminder)
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING ${fields}`, args)
       return send(201, result.rows[0])
     }
     return fail(400, 'Acción desconocida.')

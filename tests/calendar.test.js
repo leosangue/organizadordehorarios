@@ -34,3 +34,33 @@ test('Rechaza fechas imposibles, campos vacíos y horas invertidas', () => {
   for (const invalid of [{ date: '2026-02-29' }, { title: ' ' }, { endTime: '11:00' }, { startTime: '' }])
     assert.ok(validateEvent({ ...event, ...invalid }))
 })
+
+import { conflicts, due, streak, weekOf } from '../src/planner.js'
+
+test('Semana de lunes a domingo incluso al cambiar de año', () => {
+  const week = weekOf(new Date(2027,0,3))
+  assert.equal(toIsoDate(week[0]), '2026-12-28')
+  assert.equal(toIsoDate(week[6]), '2027-01-03')
+})
+
+test('Distingue empalmes, una edición propia y actividades contiguas', () => {
+  const draft = { id: 'a', startTime: '09:00', endTime: '10:00' }
+  const other = { id: 'b', startTime: '08:55', endTime: '09:01' }
+  const later = { id: 'c', startTime: '10:00', endTime: '11:00' }
+  assert.deepEqual(conflicts(draft,[draft,other,later]), [other])
+})
+
+test('El aviso se activa en su intervalo y caduca al terminar', () => {
+  const e = { date:'2026-12-10',startTime:'10:00',endTime:'11:00',reminder:15 }
+  const at = time => Date.parse(e.date + 'T' + time)
+  assert.equal(due(e,at('09:44')),false)
+  assert.equal(due(e,at('09:45')),true)
+  assert.equal(due(e,at('11:00')),false)
+  assert.equal(due({...e,reminder:null},at('10:00')),false)
+})
+
+test('Racha diaria sin duplicar tareas y con margen hasta el final de hoy', () => {
+  const days = ['2026-12-30','2026-12-31','2026-12-31']
+  assert.equal(streak(days,'2027-01-01'),2)
+  assert.equal(streak(days,'2027-01-02'),0)
+})

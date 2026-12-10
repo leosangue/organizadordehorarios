@@ -1,0 +1,95 @@
+.app-page {color:var(--navy)}
+.workspace-nav,.modes,.filters,.options,.progress-line,.reminders,.new-task {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.workspace-nav,.progress-line {padding:10px 32px;background:white;border-bottom:1px solid var(--line)}
+.workspace-nav button,.modes button,.study button,.study input,.study select {
+  color:var(--navy);background:white;border:1px solid var(--line);border-radius:9px;
+  font:inherit;font-size:14px;font-weight:700;padding:9px 14px;cursor:pointer;
+}
+.app-page button {transition:background .16s,box-shadow .16s}
+.app-page button:hover {box-shadow:inset 0 0 0 1px #087448}
+.workspace-nav button[aria-pressed=true],.modes button[aria-pressed=true],.new-task button,.timer button:first-of-type {background:var(--blue);color:white}
+.progress-line {background:#eaf7ef;font-size:13px;gap:16px}
+.progress-line span,.reminders small {color:var(--muted)}
+.progress-line b {margin-left:auto}
+.reminders {margin-left:auto;font-size:14px}
+.reminders button {font-size:12px}
+.notices {position:fixed;bottom:16px;right:16px;z-index:6;display:grid;gap:8px;max-width:min(360px,90vw)}
+.notices button {color:white;background:var(--navy);padding:16px;box-shadow:0 4px 20px #12372a26;overflow-wrap:anywhere}
+.options {justify-content:space-between;margin:16px 0}
+.filters label {display:flex;align-items:center;font-size:13px;gap:3px;cursor:pointer}
+.filters input {width:15px;height:15px}
+.global-error {padding:0 24px}
+.calendar-layout {min-height:calc(100vh - 172px);grid-template-columns:minmax(0,1fr) 360px}
+.calendar-toolbar {flex-wrap:wrap;gap:10px}
+.calendar-toolbar h1 {font-size:23px}
+.calendar-day {min-height:clamp(58px,9vh,100px)}
+.event-form label {font-size:13px;color:var(--muted);display:grid;gap:3px;min-width:0}
+.event-form textarea {font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;resize:vertical;width:100%}
+.event-item {grid-template-columns:4px minmax(0,1fr) auto}
+.event-item p,.warning {overflow-wrap:anywhere;white-space:pre-wrap}
+.warning {font-size:12px;color:#8c4309;background:#fff2ce;border-radius:6px;padding:3px 6px;display:inline-block;margin:4px 0}
+.edit {color:var(--blue)}
+.agenda-heading {scroll-margin:12px}
+.timeline-wrap {max-height:65vh;overflow:auto;border:1px solid var(--line);border-radius:12px;overscroll-behavior:contain}
+.timeline {display:grid;grid-template-columns:56px 1fr}
+.weekly {grid-template-columns:56px repeat(7,minmax(94px,1fr));min-width:714px}
+.hour-row {display:contents}
+.hour-head,.hour-row>span,.hour-cell {border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:white;padding:4px;font:inherit;font-size:12px;text-align:center;color:var(--muted)}
+.hour-head {position:sticky;top:0;z-index:2;background:#f6faf7;padding:12px 2px;font-weight:800;cursor:pointer;text-transform:capitalize}
+.hour-head[aria-pressed=true] {background:#d9f3e6;color:var(--navy)}
+.hour-row>span {position:sticky;left:0;z-index:1;padding-top:10px}
+.hour-cell {position:relative;min-height:54px;min-width:0}
+.slot {position:absolute;inset:0;background:transparent;border:0;cursor:pointer;width:100%}
+.appointment {display:block;position:relative;width:100%;padding:5px 6px;text-align:left;overflow-wrap:anywhere;font:inherit;
+  background:color-mix(in srgb,var(--tag) 10%,white);border:0;border-left:3px solid var(--tag);border-radius:5px;color:var(--navy);cursor:pointer}
+.appointment+.appointment {margin-top:3px}
+.appointment b {display:block;font-size:11px}
+.study {padding:28px 32px;max-width:1280px;margin:auto}
+.study h1 {margin:0 0 18px;font-size:24px}
+.new-task input {flex:1;min-width:120px;cursor:text;font-weight:400}
+.board {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+.board section,.timer {border:1px solid var(--line);background:#fff;padding:18px;border-radius:16px}
+.board h2 {margin:0 0 16px;font-size:16px;border-top:4px solid #d97706;padding-top:14px}
+.board section:nth-child(2) h2 {border-color:#2563eb}
+.board section:nth-child(3) h2 {border-color:var(--blue)}
+.board article {background:var(--background);border-radius:10px;padding:12px;margin-top:8px;overflow-wrap:anywhere}
+.board strong {display:block;margin-bottom:12px}
+.board select,.board button {padding:7px;font-size:13px;margin-right:5px;vertical-align:middle}
+.focus {display:grid;grid-template-columns:minmax(260px,1fr) 1.7fr;gap:24px}
+.focus .board {grid-template-columns:repeat(2,minmax(0,1fr))}
+.timer {text-align:center;align-self:start;padding:32px 20px}
+.timer p {color:var(--muted);font-size:14px}
+.timer output {display:block;font-size:clamp(48px,6vw,84px);font-variant-numeric:tabular-nums;font-weight:800;color:var(--blue);padding:24px 0}
+.timer button {margin:4px}
+@media (prefers-reduced-motion:no-preference) {
+  .study,.event-form,.appointment,.calendar-panel {animation:enter .2s ease-out}
+  @keyframes enter {from {opacity:.3;transform:translateY(4px)}}
+}
+@media(max-width:960px) {
+ .calendar-layout,.focus {grid-template-columns:minmax(0,1fr)}
+ .workspace-nav,.progress-line,.study {padding:12px 16px}
+ .reminders {margin-left:0}
+ .board {gap:8px}
+ .agenda-panel {border-top:1px solid var(--line)}
+}
+@media(max-width:690px) {
+ .workspace-nav,.progress-line {gap:6px;padding:9px 12px}
+ .workspace-nav button,.modes button {padding:8px 10px;font-size:13px}
+ .reminders {width:100%;display:grid;grid-template-columns:auto 1fr}
+ .reminders button,.reminders small,.progress-line {font-size:11px}
+ .board,.focus .board {grid-template-columns:minmax(0,1fr)}
+ .calendar-toolbar h1 {font-size:18px}
+ .calendar-day {min-height:54px}
+ .filters {gap:4px}
+ .filters label {font-size:12px}
+ .timeline-wrap {max-height:52vh}
+ .study {padding:18px 12px}
+ .event-actions {max-width:100px;flex-wrap:wrap;justify-content:end}
+ .event-category {display:block}
+ .event-form input,.event-form select {min-width:0}
+}
+.hour-cell:has(.appointment) {padding-right:26px}
+.hour-cell:has(.appointment) .slot {left:auto;width:25px;color:var(--blue);font-size:17px;padding:0}
+.hour-cell:has(.appointment) .slot::after {content:'+'}
+.timeline-wrap {scroll-padding-top:44px}
+.timeline {position:relative}
