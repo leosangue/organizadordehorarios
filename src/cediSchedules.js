@@ -108,3 +108,4 @@ export function getCediScheduleEntries(group) {
         })).filter((entry) => entry.subject),
     )
 }
+//a
