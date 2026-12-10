@@ -1,3 +1,4 @@
+import react from 'eslint-plugin-react'
 import js from '@eslint/js'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
@@ -6,6 +7,8 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
   globalIgnores(['dist']),
+  { files: ['**/*.jsx'], plugins: { react }, rules: { 'react/jsx-uses-vars': 'error' } },
+  { files: ['api/**', 'server/**', 'tests/**', 'vite.config.js'], languageOptions: { globals: globals.node } },
   {
     files: ['**/*.{js,jsx}'],
     extends: [
