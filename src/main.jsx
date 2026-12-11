@@ -19,6 +19,6 @@ const signup = location.pathname.startsWith('/crear-cuenta') //verifica si la ru
 createRoot(document.getElementById('root')).render(
   <StrictMode> {/*Strict Mode para React 18, hace que se muestren advertencias sobre posibles problemas en la aplicación */}
     <OrganizerApp initialMode={signup?'signup':'login'} />
-    // Renderiza el componente OrganizerApp y le pasa la prop initialMode, que se establece en 'signup' si el usuario está en la página de registro, o 'login' si está en la página de inicio de sesión.
+   
   </StrictMode>,
 )
