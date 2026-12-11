@@ -1,3 +1,4 @@
+/*IA */
 .app-page {color:var(--navy)}
 .workspace-nav,.modes,.filters,.options,.progress-line,.reminders,.new-task {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .workspace-nav,.progress-line {padding:10px 32px;background:white;border-bottom:1px solid var(--line)}

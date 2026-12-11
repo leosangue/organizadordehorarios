@@ -1,3 +1,4 @@
+/*IA */
 import { categoryFor } from './categories.js'
 
 export function validateEvent({ title, date, categoryId, startTime, endTime, description = '', reminder = null }) {

@@ -7,8 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview",
-    "test": "node --test"
+    "preview": "vite preview"
   },
   "dependencies": {
     "lucide-react": "^1.72.0",

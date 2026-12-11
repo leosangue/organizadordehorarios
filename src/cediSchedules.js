@@ -1,7 +1,15 @@
-export const CEDI_GROUPS = ['1A', '1B', '1C', '3A', '3B', '3C', '5A', '5B', '5C', '5D']
+//IVAN
 
-export const CEDI_TIMES = [
-    { startTime: '08:00', endTime: '08:55' },
+ // Lista de todos los grupos disponibles en el CEDI.
+export const CEDI_GROUPS=['1A','1B','1C','3A','3B','3C','5A','5B','5C','5D']
+
+// Horas de inicio y fin de cada bloque de clase (corresponden a las filas de abajo).
+export const CEDI_TIMES=[
+
+
+
+    {startTime:'08:00',endTime:'08:55'},
+
     { startTime: '09:00', endTime: '09:55' },
     { startTime: '10:00', endTime: '10:55' },
     { startTime: '12:00', endTime: '12:55' },
@@ -9,7 +17,15 @@ export const CEDI_TIMES = [
     { startTime: '14:00', endTime: '14:55' },
 ]
 
-export const CEDI_DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes']
+// Días de la semana (corresponden a las columnas de abajo).
+export const CEDI_DAYS = ['Lunes','Martes','Miércoles','Jueves','Viernes']
+
+
+
+
+
+
+
 
 // Filas: 08:00, 09:00, 10:00, 12:00, 13:00 y 14:00.
 // Columnas: lunes, martes, miércoles, jueves y viernes.
@@ -96,16 +112,17 @@ export const CEDI_SCHEDULES = {
     ],
 }
 
-export function getCediScheduleEntries(group) {
-    const matrix = CEDI_SCHEDULES[group] ?? []
-    return matrix.flatMap((row, timeIndex) =>
-        row.map((subject, dayIndex) => ({
-            id: `cedi-${group}-${timeIndex}-${dayIndex}`,
+// Convierte la tabla de horarios de un grupo en una lista de objetos,
+// agregando a cada materia su día y hora exacta de inicio y fin.
+export function getCediScheduleEntries(group){
+    const matrix = CEDI_SCHEDULES[group]??[]
+    return matrix.flatMap((row, timeIndex)=>
+        row.map((subject, dayIndex) => ({ //recorremos la matriz y para cada materia creamos un objeto con su id, nombre, día y hora de inicio y fin
+            id:`cedi-${group}-${timeIndex}-${dayIndex}`,
             subject,
-            day: dayIndex,
-            startTime: CEDI_TIMES[timeIndex].startTime,
-            endTime: CEDI_TIMES[timeIndex].endTime,
-        })).filter((entry) => entry.subject),
+            day:dayIndex,
+            startTime:CEDI_TIMES[timeIndex].startTime,
+            endTime:CEDI_TIMES[timeIndex].endTime,
+        })).filter((entry) => entry.subject), //filtramos los objetos que no tienen materia (subject) para que no se incluyan en la lista final
     )
 }
-//a

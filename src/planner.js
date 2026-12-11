@@ -1,3 +1,4 @@
+/*IA */
 import { toIsoDate } from './dates.js'
 
 export function weekOf(date) {

@@ -1,3 +1,4 @@
+/*IA */
 import { useEffect, useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import { streak } from './planner'

@@ -1,3 +1,5 @@
+/*IA */
+
 import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
 
@@ -13,3 +15,4 @@ export async function matches(password, saved) {
   const candidate = await hashPassword(password, salt)
   return timingSafeEqual(Buffer.from(candidate), Buffer.from(saved))
 }
+//este codigo es para encriptar contraseñas y checarlas

@@ -1,39 +1,41 @@
 # CEDI Agenda
 
-Calendario en React para alumnos de preparatoria del CEDI. Al elegir grupo durante el registro, el alumno recibe su horario sin capturar las clases una por una. Puede añadir tareas, exámenes y actividades privadas, consultar fechas y comparar horarios de otros grupos.
+**Calendario escolar para los alumnos de preparatoria del Centro de Desarrollo Integral Arboledas (CEDI).**
 
-## Publicar en Vercel
+CEDI Agenda reúne el horario de clases, las fechas de entrega y los pendientes de cada alumno. Al registrarse, el alumno elige su grupo y la página carga automáticamente las materias de la semana. Así puede planear sus actividades desde el primer día sin capturar cada clase a mano.
 
-1. Abre el proyecto existente de Vercel conectado a https://github.com/leosangue/organizadordehorarios. En Storage, conecta una base PostgreSQL de Neon mediante Marketplace. Habilita Production. Para Preview usa una rama separada de la base.
-2. Verifica en Settings → Environment Variables que exista DATABASE_URL o POSTGRES_URL en Production. Usa la conexión agrupada de Neon con TLS. Nunca uses el prefijo VITE_ para credenciales.
-3. En Neon, selecciona la rama y base de producción. Pega todo el contenido de schema.sql en SQL Editor y pulsa Run. El script crea las tablas si faltan y se puede repetir. Haz lo mismo para cada base independiente.
-4. En Vercel usa Vite, la raíz del repositorio, Node 22.12+ o 24, npm run build y dist. La carpeta api se publica como función del servidor. Comprueba que main sea la rama de producción.
-5. Sube los cambios a main. Si conectaste la base después de la publicación, vuelve a desplegar desde Deployments → Redeploy. Abre el dominio de producción y prueba el registro y la agenda en una ventana privada. Si aparece un error de conexión, comprueba el entorno, la rama de Neon y los registros de la función.
-6. No hay cuenta de demostración. Las cuentas del prototipo solo existían en cada navegador. Se requiere registro nuevo. Antes del cambio, anota los eventos propios que quieras volver a capturar. La aplicación no importa ni borra el almacenamiento antiguo. Tras rescatar los datos, borra los datos del sitio antiguo en cada navegador compartido porque incluían contraseñas en texto plano. Usa una contraseña nueva.
+## Un horario compartido y una agenda personal
 
-## Desarrollo y pruebas
+Dos alumnos de 5C ven las mismas clases, pero cada uno organiza su tiempo por separado. Si uno reserva una hora para repasar antes de un examen, solo él ve ese evento, su descripción y su recordatorio. También puede consultar el horario de otro grupo sin cambiar el grupo de su perfil.
 
-Usa Node 22.12+ o 24. Crea una base PostgreSQL de desarrollo, ejecuta schema.sql en ella y guarda su conexión en .env.local como DATABASE_URL=postgresql://usuario:clave@localhost:5432/cedi. Sustituye los datos de ejemplo. El archivo está excluido de Git.
+La versión actual incluye **300 bloques de clase de 10 grupos** de primero, tercero y quinto semestre. Los datos provienen del [horario del CEDI de agosto a diciembre de 2026](src/assets/horarioscedi.pdf). El calendario repite el horario semanal sin descontar vacaciones ni días festivos.
 
-Ejecuta npm ci y npm run dev. La aplicación local incluye la API. Para verificar el proyecto usa npm run lint, npm test y npm run build. Para incluir la prueba de privacidad, con el servidor en ejecución y una base de pruebas usa TEST_URL=http://localhost:5173 npm test en otra terminal. Ajusta el puerto si cambia. La prueba registra dos cuentas ficticias. No apuntes a producción.
+## El calendario
 
-## Estructura
+| Vista | Qué muestra |
+| --- | --- |
+| Día | Las 24 horas del día, con las clases y los eventos ordenados por hora de inicio. |
+| Semana | Los siete días de lunes a domingo, para comparar horarios e identificar espacios libres. |
+| Mes | El total de actividades visibles de cada fecha y un punto azul en los días con eventos propios. |
 
-- src/main.jsx monta React y admite /crear-cuenta.
-- src/OrganizerApp.jsx controla formularios, sesión y calendario. GroupSelect.jsx comparte el selector entre el registro y la consulta de horarios. El cambio de consulta es temporal.
-- src/cediSchedules.js contiene los diez grupos del PDF de agosto a diciembre de 2026. Se repite el patrón semanal sin descontar vacaciones ni festivos. Actualiza los horarios al cambiar de semestre.
-- src/classes.js adapta las clases al formato de la agenda. src/agenda.js filtra por fecha y ordena por hora. src/dates.js arma la cuadrícula de lunes a domingo.
-- src/api.js comunica React con api/agenda.js. El servidor identifica al usuario por una cookie HttpOnly de siete días. La cuenta enviada por la pantalla solo detecta cambios de sesión. Las consultas usan el usuario autenticado. server/password.js usa scrypt con una sal aleatoria.
-- schema.sql crea usuarios, sesiones y eventos. Las tablas cedi_categories y cedi_schedules almacenan los catálogos compartidos. cedi_tasks y cedi_progress se consultan por usuario.
+Las categorías **Clase**, **Tarea**, **Examen** y **Personal** tienen colores y filtros independientes. Al crear o editar un evento, la agenda avisa si coincide con otra actividad, incluso cuando su categoría está oculta. El alumno decide si conserva el empalme o cambia la hora.
 
-## Demostración de la rúbrica
+Los recordatorios aparecen dentro de la página y, con permiso del usuario, también como notificaciones del navegador. Requieren que la agenda permanezca abierta.
 
-Explica a quién ayuda la agenda y qué evita capturar. Registra dos cuentas ficticias del mismo grupo. Muestra un día hábil y un domingo, las flechas, Hoy y la consulta de otro grupo. Abre y cancela el formulario. Intenta una hora final anterior al inicio, corrígela y guarda una tarea. Recarga la página. Cambia de cuenta y demuestra que las clases coinciden y la tarea es privada. Vuelve a la primera cuenta y elimina la tarea.
+## Organización del estudio
 
-La tabla de evaluación asigna 80 % a la participación individual, 5 % a la justificación, 10 % a la demostración en vivo y 5 % al diseño. Cada integrante debe realizar, probar y explicar su propia aportación. Entreguen el ZIP actualizado, el enlace del repositorio y el enlace público de producción.
+El calendario indica **cuándo** ocurre una actividad y el tablero **Kanban** muestra **qué falta por hacer**. Por ejemplo, la fecha de exposición de un proyecto puede estar en el calendario, mientras que investigar, preparar las diapositivas y ensayar son tareas independientes en el tablero.
 
-## Actualización de calendario y estudio
+- **Kanban** organiza los pendientes en tres columnas llamadas *Por hacer*, *En proceso* y *Completado*.
+- **Deep Work** combina las tareas pendientes del tablero con un temporizador de concentración de 1 a 60 minutos. El reloj sigue corriendo al cambiar de sección.
+- **Racha de progreso** cuenta los días consecutivos en que el alumno completa al menos una tarea, según la hora de Ciudad de México.
 
-Si ya tienes la versión anterior, ejecuta el nuevo schema.sql completo en la misma base de Neon antes de desplegar. Usa una transacción, añade columnas sin borrar eventos y actualiza las cuatro categorías y las 300 clases por grupo, día y hora. No ejecutes DROP TABLE. Para regenerar los datos tras editar los catálogos locales, ejecuta node scripts/schedules.mjs y revisa el cambio en schema.sql. Si se retiran bloques horarios completos hay que retirar sus filas anteriores por separado.
+## Cómo está construido
 
-Consulta Manual.txt para el recorrido de usuario. PlannerViews.jsx muestra los intervalos, planner.js calcula empalmes, rachas y avisos, Reminders.jsx gestiona los permisos y Study.jsx comparte tareas entre Kanban y Deep Work. El servidor actualiza cada tarea y su registro de progreso en una operación SQL. El temporizador es temporal y los recordatorios requieren la web abierta.
+La interfaz está desarrollada con **React**, **JavaScript** y **CSS**, y se adapta a computadoras y celulares. **Vite** prepara la aplicación para su publicación en **Vercel**.
+
+La [API de la agenda](api/agenda.js) identifica al alumno mediante una cookie de sesión y verifica la propiedad de sus datos en el servidor. [PostgreSQL en Neon](schema.sql) almacena los horarios y las categorías compartidas, además de las cuentas, los eventos, las tareas y el progreso de cada alumno.
+
+## Equipo
+
+Proyecto de la materia de **Desarrollo Web** de quinto semestre del CEDI, desarrollado por **Leonardo Sandoval Guevara, Gauss, Iván y Heriberto**.

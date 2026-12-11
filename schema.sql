@@ -1,3 +1,6 @@
+--IA
+--Codigo base para inicialisar la postgresql con las tablas necesarias para la aplicacion
+
 BEGIN;
 CREATE TABLE IF NOT EXISTS cedi_users (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

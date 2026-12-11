@@ -1,3 +1,4 @@
+/*IA */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { CEDI_GROUPS, getCediScheduleEntries } from '../src/cediSchedules.js'
 import { categories } from '../src/categories.js'
@@ -22,3 +23,5 @@ ${rows.join(',\n')}
 ON CONFLICT(grupo,weekday,starts) DO UPDATE SET ends=excluded.ends,subject=excluded.subject;
 COMMIT;
 `)
+//el script toma los horarios y categorías definidos en JavaScript y
+//  los transforma automáticamente en datos SQL dentro de schema.sql.

@@ -1,3 +1,4 @@
+/*IA */
 export async function tasks(query, userId) {
   const { rows } = await query('SELECT id,title,status FROM cedi_tasks WHERE user_id=$1 ORDER BY created_at', [userId])
   const days = await query("SELECT to_char(day,'YYYY-MM-DD') AS date FROM cedi_progress WHERE user_id=$1", [userId])
@@ -26,3 +27,6 @@ export async function updateTasks(query, userId, body, send, fail) {
   }
   send(200, await tasks(query, userId))
 }
+
+//Este codigo sirve para manejar las tareas del usuario, incluyendo agregar, eliminar y actualizar
+// el estado de las tareas. También registra el progreso diario cuando una tarea se marca como completada.
